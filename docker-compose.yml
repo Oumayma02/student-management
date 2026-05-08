@@ -2,9 +2,24 @@ version: '3.9'
 
 services:
 
+  frontend:
+    build: ./frontend
+    container_name: frontend
+
+    ports:
+      - "8080:80"
+
+    depends_on:
+      - backend
+
+    networks:
+      - app-network
+
   backend:
     build: ./backend
     container_name: backend
+
+    restart: always
 
     ports:
       - "3000:3000"
@@ -14,6 +29,12 @@ services:
 
     networks:
       - app-network
+
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "http://localhost:3000/students"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   db:
     image: mysql:8.0
@@ -31,6 +52,25 @@ services:
     volumes:
       - db-data:/var/lib/mysql
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+    networks:
+      - app-network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+
+    restart: always
+
+    ports:
+      - "8081:80"
+
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: root
+
+    depends_on:
+      - db
 
     networks:
       - app-network
