@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management</title>
+</head>
+<body>
+
+<h1>Students</h1>
+
+<input type="text" id="name" placeholder="Name">
+<input type="text" id="email" placeholder="Email">
+
+<button onclick="addStudent()">Add</button>
+
+<ul id="students"></ul>
+
+<script>
+async function loadStudents() {
+    const res = await fetch('http://localhost:3000/students');
+    const data = await res.json();
+
+    const list = document.getElementById('students');
+    list.innerHTML = '';
+
+    data.forEach(student => {
+        list.innerHTML += `
+            <li>
+                ${student.name} - ${student.email}
+                <button onclick="deleteStudent(${student.id})">
+                    Delete
+                </button>
+            </li>
+        `;
+    });
+}
+
+async function addStudent() {
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+
+    await fetch('http://localhost:3000/students', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name, email })
+    });
+
+    loadStudents();
+}
+
+async function deleteStudent(id) {
+    await fetch(`http://localhost:3000/students/${id}`, {
+        method: 'DELETE'
+    });
+
+    loadStudents();
+}
+
+loadStudents();
+</script>
+
+</body>
+</html>
